@@ -6,7 +6,8 @@ import java.util.Map;
 
 public class PatientService {
     private Map<Integer, Patient> patients = new HashMap<>();
-
+    //key = patient id and value = full patient object 
+    
     public void addPatient(Patient patient) {
         patients.put(patient.getPatientId(), patient);
     }

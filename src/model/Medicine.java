@@ -1,6 +1,6 @@
-package model;
+package model;    
 
-import enums.MedicineType;
+import enums.MedicineType;  
 
 public abstract class Medicine implements Comparable<Medicine> {
     private int id;
@@ -29,6 +29,7 @@ public abstract class Medicine implements Comparable<Medicine> {
     @Override
     public int compareTo(Medicine other) {
         return this.name.compareToIgnoreCase(other.name);
+        // negative = current name comes bef other , zero = equal , +ve = current name comes after other
     }
 
     @Override

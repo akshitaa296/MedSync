@@ -144,3 +144,123 @@
 2026-11-25T16:49:38.284139500 | Batch added: I-401 for medicine ID 104, qty 8
 2026-11-25T16:49:38.284139500 | Batch added: Z-501 for medicine ID 105, qty 80
 2026-11-25T16:49:38.288619800 | Application started
+2026-11-26T10:20:05.715516400 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-26T10:20:05.718479600 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-26T10:20:05.718479600 | Medicine added: Cough Syrup (ID 103)
+2026-11-26T10:20:05.719478400 | Medicine added: Insulin Injection (ID 104)
+2026-11-26T10:20:05.719478400 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-26T10:20:05.726517400 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-26T10:20:05.726517400 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-26T10:20:05.727825500 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-26T10:20:05.727825500 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-26T10:20:05.727825500 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-26T10:20:05.729040700 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-26T10:20:05.729040700 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-26T10:20:05.751150700 | Application started
+2026-11-27T11:38:28.166552900 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-27T11:38:28.169552500 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-27T11:38:28.170552600 | Medicine added: Cough Syrup (ID 103)
+2026-11-27T11:38:28.170552600 | Medicine added: Insulin Injection (ID 104)
+2026-11-27T11:38:28.171552300 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-27T11:38:28.180553300 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-27T11:38:28.180553300 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-27T11:38:28.181553500 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-27T11:38:28.181553500 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-27T11:38:28.182553 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-27T11:38:28.182553 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-27T11:38:28.183058400 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-27T11:38:28.238257200 | Application started
+2026-11-27T18:03:58.517415300 | Medicine added: Vitamin c 500 mg (ID 106)
+2026-11-27T18:04:12.789156500 | Medicine deleted: Vitamin c 500 mg
+2026-11-27T18:04:33.952579400 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-27T18:04:33.955641900 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-27T18:04:33.955641900 | Medicine added: Cough Syrup (ID 103)
+2026-11-27T18:04:33.956632600 | Medicine added: Insulin Injection (ID 104)
+2026-11-27T18:04:33.957580 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-27T18:04:33.963582200 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-27T18:04:33.964581400 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-27T18:04:33.964581400 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-27T18:04:33.964581400 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-27T18:04:33.965580400 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-27T18:04:33.965580400 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-27T18:04:33.966619500 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-27T18:04:33.969579600 | Application started
+2026-11-27T18:06:05.817306600 | Batch added: V-101 for medicine ID 105, qty 10
+2026-11-27T18:06:35.765227900 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-27T18:06:35.768223500 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-27T18:06:35.769226 | Medicine added: Cough Syrup (ID 103)
+2026-11-27T18:06:35.769226 | Medicine added: Insulin Injection (ID 104)
+2026-11-27T18:06:35.769226 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-27T18:06:35.777223 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-27T18:06:35.777223 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-27T18:06:35.778225900 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-27T18:06:35.778225900 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-27T18:06:35.779226400 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-27T18:06:35.779226400 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-27T18:06:35.779226400 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-27T18:06:35.783223900 | Application started
+2026-11-27T18:08:38.995986800 | Dispensed 5 units of medicine ID 105
+2026-11-27T18:08:39.024340200 | Dispensed 5 x Cetirizine 10mg
+2026-11-27T18:08:48.994160200 | Dispensed 1 units of medicine ID 105
+2026-11-27T18:08:48.994160200 | Dispensed 1 x Cetirizine 10mg
+2026-11-27T18:08:53.627790600 | Bill #1 generated, total Rs.23.52
+2026-11-27T18:12:26.607594300 | Dispensed 1 units of medicine ID 102
+2026-11-27T18:12:26.608590400 | Dispensed 1 x Amoxicillin 250mg
+2026-11-27T18:12:32.525461200 | Bill #2 generated, total Rs.13.44
+2026-11-27T18:12:48.866399500 | Dispensed 1 units of medicine ID 102
+2026-11-27T18:12:48.868399100 | Dispensed 1 x Amoxicillin 250mg
+2026-11-27T18:12:58.379574900 | Dispensed 1 units of medicine ID 102
+2026-11-27T18:12:58.381574500 | Dispensed 1 x Amoxicillin 250mg
+2026-11-27T18:13:01.929754500 | Bill #3 generated, total Rs.26.88
+2026-11-27T18:14:44.634003800 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-27T18:14:44.636998900 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-27T18:14:44.638001800 | Medicine added: Cough Syrup (ID 103)
+2026-11-27T18:14:44.639000700 | Medicine added: Insulin Injection (ID 104)
+2026-11-27T18:14:44.640306300 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-27T18:14:44.650253700 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-27T18:14:44.650253700 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-27T18:14:44.650253700 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-27T18:14:44.651830200 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-27T18:14:44.651830200 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-27T18:14:44.651830200 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-27T18:14:44.651830200 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-27T18:14:44.654372800 | Application started
+2026-11-28T16:16:44.481326300 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-28T16:16:44.484283500 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-28T16:16:44.484283500 | Medicine added: Cough Syrup (ID 103)
+2026-11-28T16:16:44.484283500 | Medicine added: Insulin Injection (ID 104)
+2026-11-28T16:16:44.485354 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-28T16:16:44.528958300 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-28T16:16:44.528958300 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-28T16:16:44.529917 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-28T16:16:44.529917 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-28T16:16:44.530980600 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-28T16:16:44.531919600 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-28T16:16:44.531919600 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-28T16:16:44.586918700 | Application started
+2026-11-28T16:18:04.147482500 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-28T16:18:04.150488800 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-28T16:18:04.151451300 | Medicine added: Cough Syrup (ID 103)
+2026-11-28T16:18:04.152451400 | Medicine added: Insulin Injection (ID 104)
+2026-11-28T16:18:04.152451400 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-28T16:18:04.159457300 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-28T16:18:04.160459300 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-28T16:18:04.160459300 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-28T16:18:04.160459300 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-28T16:18:04.160459300 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-28T16:18:04.161712100 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-28T16:18:04.161712100 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-28T16:18:04.163729200 | Application started
+2026-11-28T16:47:33.761876900 | Medicine added: Paracetamol 500mg (ID 101)
+2026-11-28T16:47:33.764876600 | Medicine added: Amoxicillin 250mg (ID 102)
+2026-11-28T16:47:33.765876400 | Medicine added: Cough Syrup (ID 103)
+2026-11-28T16:47:33.765876400 | Medicine added: Insulin Injection (ID 104)
+2026-11-28T16:47:33.765876400 | Medicine added: Cetirizine 10mg (ID 105)
+2026-11-28T16:47:33.803875800 | Batch added: P-101 for medicine ID 101, qty 100
+2026-11-28T16:47:33.803875800 | Batch added: P-102 for medicine ID 101, qty 40
+2026-11-28T16:47:33.804876500 | Batch added: A-201 for medicine ID 102, qty 6
+2026-11-28T16:47:33.804876500 | Batch added: A-202 for medicine ID 102, qty 20
+2026-11-28T16:47:33.804876500 | Batch added: C-301 for medicine ID 103, qty 15
+2026-11-28T16:47:33.804876500 | Batch added: I-401 for medicine ID 104, qty 8
+2026-11-28T16:47:33.805876500 | Batch added: Z-501 for medicine ID 105, qty 80
+2026-11-28T16:47:33.854141400 | Application started

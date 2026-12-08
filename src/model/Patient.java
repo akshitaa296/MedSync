@@ -1,6 +1,6 @@
 package model;
 
-public class Patient {
+public class Patient { 
     private int patientId;
     private String name;
     private String phone;

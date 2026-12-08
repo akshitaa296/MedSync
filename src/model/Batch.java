@@ -36,7 +36,7 @@ public class Batch implements Expirable {
                 !expiryDate.isAfter(LocalDate.now().plusDays(days));
     }
 
-    @Override
+    @Override //exisiting to string method
     public String toString() {
         return "Batch " + batchNo + " | Exp: " + expiryDate + " | Qty: " + quantity;
     }

@@ -264,3 +264,11 @@
 2026-11-28T16:47:33.804876500 | Batch added: I-401 for medicine ID 104, qty 8
 2026-11-28T16:47:33.805876500 | Batch added: Z-501 for medicine ID 105, qty 80
 2026-11-28T16:47:33.854141400 | Application started
+2026-12-08T20:04:17.656006 | Medicine added: Stock Test Medicine (ID 5)
+2026-12-08T20:04:17.743009100 | Batch added: STOCK-BATCH-1 for medicine ID 5, qty 20
+2026-12-08T20:04:17.797998500 | Batch added: STOCK-BATCH-2 for medicine ID 5, qty 30
+2026-12-08T20:04:17.948004700 | Dispensed 25 units of medicine ID 5
+2026-12-08T20:20:11.433105400 | Bill #1 saved to database. Sale ID: 2, total Rs. 28.00
+2026-12-08T20:25:20.394271600 | Application started
+2026-12-08T20:26:47.242681600 | Application started
+2026-12-08T20:27:57.599766200 | Application started

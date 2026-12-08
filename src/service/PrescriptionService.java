@@ -1,48 +1,69 @@
+
 package service;
 
-import model.Prescription;
+import dao.PrescriptionDAO;
 import exceptions.PrescriptionRequiredException;
-
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDate;
 
 public class PrescriptionService {
-    private Map<String, Prescription> prescriptions = new HashMap<>();
 
-    public void addPrescription(Prescription prescription) {
-        prescriptions.put(
-                prescription.getPrescriptionId(), prescription);
+    private final PrescriptionDAO prescriptionDAO = new PrescriptionDAO();
+
+    // CREATE PRESCRIPTION IN MYSQL
+    public boolean createPrescription(int patientId, String doctorName,
+            LocalDate prescriptionDate, LocalDate expiryDate) {
+
+        return prescriptionDAO.addPrescription(
+                patientId, doctorName, prescriptionDate, expiryDate
+        );
     }
 
-    public Prescription findPrescription(String prescriptionId) {
-        return prescriptions.get(prescriptionId);
+    // ADD MEDICINE TO PRESCRIPTION
+    public boolean addPrescriptionItem(int prescriptionId,
+            int medicineId, int prescribedQuantity) {
+
+        return prescriptionDAO.addPrescriptionItem(
+                prescriptionId, medicineId, prescribedQuantity
+        );
     }
 
-    public boolean validatePrescription(String prescriptionId,
-                                        int medicineId)
+    // VALIDATE PRESCRIPTION FROM MYSQL
+    public boolean validatePrescription(int prescriptionId,
+            int patientId, int medicineId, int requestedQuantity)
             throws PrescriptionRequiredException {
 
-        Prescription prescription = prescriptions.get(prescriptionId);
+        boolean valid = prescriptionDAO.validatePrescription(
+                prescriptionId,
+                patientId,
+                medicineId,
+                requestedQuantity
+        );
 
-        if (prescription == null) {
+        if (!valid) {
             throw new PrescriptionRequiredException(
-                    "Prescription not found.");
-        }
-
-        if (!prescription.isValid()) {
-            throw new PrescriptionRequiredException(
-                    "Prescription has expired or is not yet valid.");
-        }
-
-        if (!prescription.containsMedicine(medicineId)) {
-            throw new PrescriptionRequiredException(
-                    "Medicine is not included in this prescription.");
+                    "Invalid prescription! Check patient, prescription status, " +
+                    "expiry date, prescribed medicine and remaining quantity."
+            );
         }
 
         return true;
     }
 
-    public int getPrescriptionCount() {
-        return prescriptions.size();
+    // UPDATE DISPENSED QUANTITY IN MYSQL
+    public boolean updateDispensedQuantity(int prescriptionId,
+            int medicineId, int quantity) {
+
+        return prescriptionDAO.updateDispensedQuantity(
+                prescriptionId, medicineId, quantity
+        );
+    }
+
+    // UPDATE PRESCRIPTION STATUS
+    public boolean updatePrescriptionStatus(int prescriptionId,
+            String status) {
+
+        return prescriptionDAO.updatePrescriptionStatus(
+                prescriptionId, status
+        );
     }
 }

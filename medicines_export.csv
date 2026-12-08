@@ -1,0 +1,4 @@
+medicine_id,name,price,min_stock,medicine_type,requires_prescription
+1,"Vitamin C",5.00,20,"TABLET",false
+3,"CSV Test, Vitamin",12.50,10,"TABLET",false
+4,"CSV Test Syrup",45.00,5,"SYRUP",true

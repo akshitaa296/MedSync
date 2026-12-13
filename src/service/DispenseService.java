@@ -6,15 +6,14 @@ import exceptions.OutOfStockException;
 import exceptions.MedicineNotFoundException;
 import model.Medicine;
 import model.SaleItem;
-import io.FileLogger;
+
 
 public class DispenseService {
 
-    private final StockService stock;
+    
     private final BillingService billing;
 
     public DispenseService(StockService stock, BillingService billing) {
-        this.stock = stock;
         this.billing = billing;
     }
 

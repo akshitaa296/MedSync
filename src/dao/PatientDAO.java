@@ -8,32 +8,55 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PatientDAO {
 
-    // CREATE: Add patient
-    public boolean addPatient(Patient patient) {
+    // CREATE: Add patient and return generated database ID
+    public int addPatientAndGetId(Patient patient) {
 
-        String sql = "INSERT INTO patients (name, phone) VALUES (?, ?)";
+        String sql = "INSERT INTO patients "
+                + "(name, phone, email, address) VALUES (?, ?, ?, ?)";
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con == null) return false;
+            if (con == null) {
+                return -1;
+            }
 
-        try (con;
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            try (PreparedStatement ps = con.prepareStatement(
+                    sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            ps.setString(1, patient.getName());
-            ps.setString(2, patient.getPhone());
+                ps.setString(1, patient.getName());
+                ps.setString(2, patient.getPhone());
+                ps.setString(3, patient.getEmail());
+                ps.setString(4, patient.getAddress());
 
-            return ps.executeUpdate() > 0;
+                int rows = ps.executeUpdate();
+
+                if (rows == 0) {
+                    return -1;
+                }
+
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        return rs.getInt(1);
+                    }
+                }
+            }
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            System.out.println("Patient insertion failed: " + e.getMessage());
         }
+
+        return -1;
+    }
+
+    // Existing method retained for compatibility
+    public boolean addPatient(Patient patient) {
+        return addPatientAndGetId(patient) > 0;
     }
 
     // READ: Find patient by ID
@@ -41,23 +64,25 @@ public class PatientDAO {
 
         String sql = "SELECT * FROM patients WHERE patient_id = ?";
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con == null) return null;
+            if (con == null) {
+                return null;
+            }
 
-        try (con;
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, patientId);
+                ps.setInt(1, patientId);
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return createPatient(rs);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return createPatient(rs);
+                    }
                 }
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Patient search failed: " + e.getMessage());
         }
 
         return null;
@@ -68,22 +93,24 @@ public class PatientDAO {
 
         List<Patient> patients = new ArrayList<>();
 
-        String sql = "SELECT * FROM patients";
+        String sql = "SELECT * FROM patients ORDER BY patient_id";
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con == null) return patients;
+            if (con == null) {
+                return patients;
+            }
 
-        try (con;
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = con.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
-                patients.add(createPatient(rs));
+                while (rs.next()) {
+                    patients.add(createPatient(rs));
+                }
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Could not retrieve patients: " + e.getMessage());
         }
 
         return patients;
@@ -92,48 +119,54 @@ public class PatientDAO {
     // UPDATE: Update patient details
     public boolean updatePatient(Patient patient) {
 
-        String sql = "UPDATE patients SET name = ?, phone = ? "
-                   + "WHERE patient_id = ?";
+        String sql = "UPDATE patients SET name = ?, phone = ?, "
+                + "email = ?, address = ? WHERE patient_id = ?";
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con == null) return false;
+            if (con == null) {
+                return false;
+            }
 
-        try (con;
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, patient.getName());
-            ps.setString(2, patient.getPhone());
-            ps.setInt(3, patient.getPatientId());
+                ps.setString(1, patient.getName());
+                ps.setString(2, patient.getPhone());
+                ps.setString(3, patient.getEmail());
+                ps.setString(4, patient.getAddress());
+                ps.setInt(5, patient.getPatientId());
 
-            return ps.executeUpdate() > 0;
+                return ps.executeUpdate() > 0;
+            }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            System.out.println("Patient update failed: " + e.getMessage());
             return false;
         }
     }
 
-    // DELETE: Delete patient by ID
+    // DELETE: Delete patient
     public boolean deletePatient(int patientId) {
 
         String sql = "DELETE FROM patients WHERE patient_id = ?";
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con == null) return false;
+            if (con == null) {
+                return false;
+            }
 
-        try (con;
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, patientId);
-
-            return ps.executeUpdate() > 0;
+                ps.setInt(1, patientId);
+                return ps.executeUpdate() > 0;
+            }
 
         } catch (SQLException e) {
-            System.out.println("Could not delete patient. "
-                    + "The patient may have related prescriptions or sales.");
-            e.printStackTrace();
+            System.out.println(
+                    "Could not delete patient. Related prescriptions or sales "
+                    + "may exist. " + e.getMessage()
+            );
             return false;
         }
     }
@@ -144,7 +177,9 @@ public class PatientDAO {
         return new Patient(
                 rs.getInt("patient_id"),
                 rs.getString("name"),
-                rs.getString("phone")
+                rs.getString("phone"),
+                rs.getString("email"),
+                rs.getString("address")
         );
     }
 }

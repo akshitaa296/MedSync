@@ -9,6 +9,7 @@ import exceptions.*;
 import io.FileLogger;
 import model.*;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -18,20 +19,30 @@ public class StockService {
     private final BatchDAO batchDAO = new BatchDAO();
 
     // ADD MEDICINE
-    public Medicine addMedicine(MedicineType type, String name,
-            double price, int minStock, boolean rx) {
+    public Medicine addMedicine(
+            MedicineType type,
+            String name,
+            double price,
+            int minStock,
+            boolean rx) {
 
         if (type == null || name == null || name.isBlank()
+                || !Double.isFinite(price)
                 || price < 0 || minStock < 0) {
-            throw new IllegalArgumentException("Invalid medicine details.");
+
+            throw new IllegalArgumentException(
+                    "Invalid medicine details."
+            );
         }
 
         int id = medicineDAO.addMedicineAndGetId(
                 name, price, minStock, type.name(), rx
         );
 
-        if (id == -1) {
-            throw new IllegalStateException("Could not save medicine to database.");
+        if (id <= 0) {
+            throw new IllegalStateException(
+                    "Could not save medicine to database."
+            );
         }
 
         Medicine medicine;
@@ -40,19 +51,25 @@ public class StockService {
             case TABLET:
                 medicine = new Tablet(id, name, price, minStock, rx);
                 break;
+
             case SYRUP:
                 medicine = new Syrup(id, name, price, minStock, rx);
                 break;
+
             default:
                 medicine = new Injection(id, name, price, minStock, rx);
         }
 
-        FileLogger.log("Medicine added: " + name + " (ID " + id + ")");
+        FileLogger.log(
+                "Medicine added: " + name + " (ID " + id + ")"
+        );
+
         return medicine;
     }
 
     // FIND MEDICINE
-    public Medicine findById(int id) throws MedicineNotFoundException {
+    public Medicine findById(int id)
+            throws MedicineNotFoundException {
 
         Medicine medicine = medicineDAO.getMedicineById(id);
 
@@ -70,9 +87,15 @@ public class StockService {
 
         List<Medicine> result = new ArrayList<>();
 
+        if (text == null || text.isBlank()) {
+            return result;
+        }
+
         for (Medicine medicine : medicineDAO.getAllMedicines()) {
+
             if (medicine.getName().toLowerCase()
                     .contains(text.toLowerCase())) {
+
                 result.add(medicine);
             }
         }
@@ -85,36 +108,45 @@ public class StockService {
     public List<Medicine> getAllMedicines() {
 
         List<Medicine> list = medicineDAO.getAllMedicines();
+
         Collections.sort(list);
 
         return list;
     }
 
     // DELETE MEDICINE
-    public void deleteMedicine(int id) throws MedicineNotFoundException {
+    public void deleteMedicine(int id)
+            throws MedicineNotFoundException {
 
         Medicine medicine = findById(id);
 
         if (!medicineDAO.deleteMedicine(id)) {
             throw new IllegalStateException(
-                    "Could not delete medicine. It may be referenced by other records."
+                    "Could not delete medicine. "
+                    + "It may be referenced by other records."
             );
         }
 
-        FileLogger.log("Medicine deleted: " + medicine.getName());
+        FileLogger.log(
+                "Medicine deleted: " + medicine.getName()
+        );
     }
 
     // ADD BATCH
-    public void addBatch(int medId, String batchNo,
-            LocalDate expiry, int qty)
+    public void addBatch(
+            int medId,
+            String batchNo,
+            LocalDate expiry,
+            int qty)
             throws MedicineNotFoundException,
-            ExpiredBatchException, InvalidInputException {
+            ExpiredBatchException,
+            InvalidInputException {
 
         findById(medId);
 
         if (qty <= 0) {
             throw new InvalidInputException(
-                    "Quantity must be greater than 0."
+                    "Quantity must be greater than zero."
             );
         }
 
@@ -130,7 +162,9 @@ public class StockService {
             );
         }
 
-        for (Batch existing : batchDAO.getBatchesByMedicineId(medId)) {
+        for (Batch existing :
+                batchDAO.getBatchesByMedicineId(medId)) {
+
             if (existing.getBatchNo().equalsIgnoreCase(batchNo)) {
                 throw new InvalidInputException(
                         "This batch number already exists for this medicine."
@@ -138,14 +172,21 @@ public class StockService {
             }
         }
 
-        Batch batch = new Batch(medId, batchNo, expiry, qty);
+        Batch batch = new Batch(
+                medId, batchNo, expiry, qty
+        );
 
         if (!batchDAO.addBatch(batch)) {
-            throw new IllegalStateException("Could not save batch to database.");
+            throw new IllegalStateException(
+                    "Could not save batch to database."
+            );
         }
 
-        FileLogger.log("Batch added: " + batchNo
-                + " for medicine ID " + medId + ", qty " + qty);
+        FileLogger.log(
+                "Batch added: " + batchNo
+                + " for medicine ID " + medId
+                + ", qty " + qty
+        );
     }
 
     // GET BATCHES
@@ -157,7 +198,9 @@ public class StockService {
         TreeSet<Batch> batches =
                 new TreeSet<>(new BatchExpiryComparator());
 
-        batches.addAll(batchDAO.getBatchesByMedicineId(medId));
+        batches.addAll(
+                batchDAO.getBatchesByMedicineId(medId)
+        );
 
         return Collections.unmodifiableSet(batches);
     }
@@ -169,6 +212,7 @@ public class StockService {
         int total = 0;
 
         for (Batch batch : getBatches(medId)) {
+
             if (!batch.isExpired()) {
                 total += batch.getQuantity();
             }
@@ -177,64 +221,47 @@ public class StockService {
         return total;
     }
 
-    // FEFO DISPENSING
+    // TRANSACTIONAL FEFO DISPENSING
     public List<String> dispense(int medId, int qty)
             throws OutOfStockException,
-            MedicineNotFoundException, InvalidInputException {
+            MedicineNotFoundException,
+            InvalidInputException {
 
         findById(medId);
 
         if (qty <= 0) {
             throw new InvalidInputException(
-                    "Dispensing quantity must be greater than 0."
+                    "Dispensing quantity must be greater than zero."
             );
         }
 
-        int available = getSellableStock(medId);
+        try {
 
-        if (available < qty) {
-            throw new OutOfStockException(
-                    "Only " + available +
-                    " units available, requested " + qty
-            );
-        }
+            List<String> used =
+                    batchDAO.dispenseFEFO(medId, qty);
 
-        List<String> used = new ArrayList<>();
-        int remaining = qty;
-
-        for (Batch batch : getBatches(medId)) {
-
-            if (remaining == 0) break;
-
-            if (batch.isExpired() || batch.getQuantity() <= 0) {
-                continue;
-            }
-
-            int take = Math.min(batch.getQuantity(), remaining);
-            int newQuantity = batch.getQuantity() - take;
-
-            // Update actual MySQL batch quantity
-            boolean updated = batchDAO.updateBatchQuantity(
-                    batch.getBatchId(), newQuantity
-            );
-
-            if (!updated) {
-                throw new IllegalStateException(
-                        "Database stock update failed for batch "
-                                + batch.getBatchNo()
+            if (used.isEmpty()) {
+                throw new OutOfStockException(
+                        "Insufficient sellable stock for medicine ID "
+                        + medId + ". Requested quantity: " + qty
                 );
             }
 
-            remaining -= take;
+            FileLogger.log(
+                    "Dispensed " + qty
+                    + " units of medicine ID " + medId
+            );
 
-            used.add(take + " from Batch " + batch.getBatchNo()
-                    + " (exp " + batch.getExpiryDate() + ")");
+            return used;
+
+        } catch (SQLException e) {
+
+            throw new IllegalStateException(
+                    "Database error during FEFO stock deduction: "
+                    + e.getMessage(),
+                    e
+            );
         }
-
-        FileLogger.log("Dispensed " + qty
-                + " units of medicine ID " + medId);
-
-        return used;
     }
 
     // LOW STOCK REPORT
@@ -244,8 +271,10 @@ public class StockService {
         List<Medicine> low = new ArrayList<>();
 
         for (Medicine medicine : getAllMedicines()) {
+
             if (getSellableStock(medicine.getId())
                     < medicine.getMinStock()) {
+
                 low.add(medicine);
             }
         }
@@ -258,15 +287,20 @@ public class StockService {
 
         List<String> lines = new ArrayList<>();
 
+        if (days < 0) return lines;
+
         for (Medicine medicine : getAllMedicines()) {
 
             for (Batch batch :
-                    batchDAO.getBatchesByMedicineId(medicine.getId())) {
+                    batchDAO.getBatchesByMedicineId(
+                            medicine.getId())) {
 
                 if (batch.isExpiringSoon(days)
                         && batch.getQuantity() > 0) {
 
-                    lines.add(medicine.getName() + " -> " + batch);
+                    lines.add(
+                            medicine.getName() + " -> " + batch
+                    );
                 }
             }
         }
@@ -282,10 +316,13 @@ public class StockService {
         for (Medicine medicine : getAllMedicines()) {
 
             for (Batch batch :
-                    batchDAO.getBatchesByMedicineId(medicine.getId())) {
+                    batchDAO.getBatchesByMedicineId(
+                            medicine.getId())) {
 
                 if (batch.isExpired()) {
-                    lines.add(medicine.getName() + " -> " + batch);
+                    lines.add(
+                            medicine.getName() + " -> " + batch
+                    );
                 }
             }
         }

@@ -38,17 +38,19 @@ public class PrescriptionDAOTest {
         // Create prescription
         System.out.println("\n---- ADD PRESCRIPTION ----");
 
-        boolean prescriptionAdded = dao.addPrescription(
-                patientId,
-                "Dr. Test",
-                LocalDate.now(),
-                LocalDate.now().plusDays(30)
-        );
+        int prescriptionId = dao.addPrescription(
+        patientId,
+        "Dr. Sharma",
+        LocalDate.now(),
+        LocalDate.now().plusDays(30)
+);
 
-        System.out.println("Prescription Added: " + prescriptionAdded);
+boolean prescriptionAdded = prescriptionId > 0;
 
+System.out.println("Prescription Added: " + prescriptionAdded);
+System.out.println("Prescription ID: " + prescriptionId);
         // Find the new prescription ID
-        int prescriptionId = getLatestPrescriptionId(patientId);
+        prescriptionId = getLatestPrescriptionId(patientId);
 
         if (prescriptionId == -1) {
             System.out.println("Prescription not found. Test stopped.");

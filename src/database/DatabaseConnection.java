@@ -1,4 +1,3 @@
-
 package database;
 
 import java.sql.Connection;
@@ -8,27 +7,28 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/medsync_db";
+            System.getenv("MEDSYNC_DB_URL");
 
-    private static final String USER = "root";
+    private static final String USER =
+            System.getenv("MEDSYNC_DB_USER");
 
-    private static final String PASSWORD = "1234";
+    private static final String PASSWORD =
+            System.getenv("MEDSYNC_DB_PASSWORD");
 
     public static Connection getConnection() {
 
         try {
-            Connection con = DriverManager.getConnection(
-                    URL, USER, PASSWORD);
+            if (URL == null || USER == null
+                    || PASSWORD == null || PASSWORD.isBlank()) {
+                System.out.println("Database credentials not configured!");
+                return null;
+            }
 
-            System.out.println("Database Connected Successfully!");
-
-            return con;
+            return DriverManager.getConnection(URL, USER, PASSWORD);
 
         } catch (SQLException e) {
-
             System.out.println("Database Connection Failed!");
             e.printStackTrace();
-
             return null;
         }
     }

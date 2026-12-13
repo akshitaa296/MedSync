@@ -6,7 +6,7 @@ import dao.PurchaseOrderDAO;
 import dao.SaleDAO;
 
 import enums.MedicineType;
-import exceptions.*;
+
 
 import io.FileLogger;
 
@@ -33,15 +33,17 @@ public class MenuHandler {
     private final SupplierDAO supplierDAO = new SupplierDAO();
     private final PurchaseOrderDAO orderDAO = new PurchaseOrderDAO();
     private final SaleDAO saleDAO = new SaleDAO();
+    private final PatientPrescriptionMenu patientPrescriptionMenu;
 
     private final CsvImporter csvImporter = new CsvImporter();
     private final CsvExporter csvExporter = new CsvExporter();
 
     public MenuHandler(StockService stock) {
-        this.stock = stock;
-        this.billing = new BillingService();
-        this.dispenseService = new DispenseService(stock, billing);
-    }
+    this.stock = stock;
+    this.billing = new BillingService();
+    this.dispenseService = new DispenseService(stock, billing);
+    this.patientPrescriptionMenu = new PatientPrescriptionMenu(stock);
+}
 
     // MAIN MENU
     public void start() {
@@ -53,15 +55,17 @@ public class MenuHandler {
             System.out.println("\n==============================================");
             System.out.println("       MedSync - Hospital Pharmacy");
             System.out.println("==============================================");
-            System.out.println("1. Medicine Management");
-            System.out.println("2. Batch & Stock Management");
-            System.out.println("3. Dispense Medicine & Billing");
-            System.out.println("4. Inventory Reports");
-            System.out.println("5. Supplier Management");
-            System.out.println("6. Purchase Order Management");
-            System.out.println("7. Sales & Revenue Reports");
-            System.out.println("8. CSV Import / Export");
-            System.out.println("9. Exit");
+            System.out.println("1.  Medicine Management");
+            System.out.println("2.  Batch & Stock Management");
+            System.out.println("3.  Dispense Medicine & Billing");
+            System.out.println("4.  Inventory Reports");
+            System.out.println("5.  Supplier Management");
+            System.out.println("6.  Purchase Order Management");
+            System.out.println("7.  Sales & Revenue Reports");
+            System.out.println("8.  CSV Import / Export");
+            System.out.println("9.  Patient Management");
+            System.out.println("10. Prescription Management");
+            System.out.println("11. Exit");
             System.out.println("----------------------------------------------");
 
             int choice = InputValidator.readInt("Enter choice: ");
@@ -76,7 +80,11 @@ public class MenuHandler {
                 case 7: salesMenu(); break;
                 case 8: csvMenu(); break;
 
-                case 9:
+                case 9: patientPrescriptionMenu.patientMenu(); break;
+
+                case 10: patientPrescriptionMenu.prescriptionMenu(); break;
+ 
+                case 11:
                     FileLogger.log("Application closed");
                     System.out.println("Goodbye!");
                     return;

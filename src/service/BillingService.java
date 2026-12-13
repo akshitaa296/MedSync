@@ -1,128 +1,166 @@
 
 package service;
 
-import dao.SaleDAO;
+import dao.DispenseDAO;
 import io.FileLogger;
 import model.SaleItem;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 public class BillingService {
 
     public static final double GST_RATE = 0.12;
 
-    private final LinkedList<SaleItem> cart = new LinkedList<>();
-    private final SaleDAO saleDAO = new SaleDAO();
+    private static class CartEntry {
+        SaleItem item;
+        boolean requiresPrescription;
+        Integer patientId;
+        Integer prescriptionId;
+
+        CartEntry(SaleItem item, boolean requiresPrescription,
+                  Integer patientId, Integer prescriptionId) {
+            this.item = item;
+            this.requiresPrescription = requiresPrescription;
+            this.patientId = patientId;
+            this.prescriptionId = prescriptionId;
+        }
+    }
+
+    private final LinkedList<CartEntry> cart = new LinkedList<>();
+    private final DispenseDAO dispenseDAO = new DispenseDAO();
 
     private int billCounter = 1;
     private Integer patientId = null;
 
     public void addItem(SaleItem item) {
-        cart.add(item);
+        addDispenseItem(item, false, null, null);
     }
 
-    // Associate this bill with a patient when applicable
+    public void addDispenseItem(
+            SaleItem item,
+            boolean requiresPrescription,
+            Integer patientId,
+            Integer prescriptionId) {
+
+        if (item == null || item.getMedicineId() <= 0
+                || item.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Invalid sale item.");
+        }
+
+        if (requiresPrescription &&
+                (patientId == null || prescriptionId == null)) {
+            throw new IllegalArgumentException(
+                    "Patient and prescription are required.");
+        }
+
+        if (requiresPrescription) {
+            if (this.patientId != null &&
+                    !this.patientId.equals(patientId)) {
+                throw new IllegalArgumentException(
+                        "One bill cannot contain multiple patients.");
+            }
+            this.patientId = patientId;
+        }
+
+        // Merge duplicate medicine entries instead of adding twice.
+        for (CartEntry entry : cart) {
+            if (entry.item.getMedicineId() == item.getMedicineId()
+                    && entry.requiresPrescription == requiresPrescription
+                    && Objects.equals(entry.patientId, patientId)
+                    && Objects.equals(entry.prescriptionId, prescriptionId)) {
+
+                int newQuantity =
+                        entry.item.getQuantity() + item.getQuantity();
+
+                entry.item = new SaleItem(
+                        item.getMedicineId(),
+                        item.getMedicineName(),
+                        newQuantity,
+                        item.getUnitPrice()
+                );
+                return;
+            }
+        }
+
+        cart.add(new CartEntry(
+                item, requiresPrescription, patientId, prescriptionId));
+    }
+
     public void setPatientId(Integer patientId) {
         this.patientId = patientId;
     }
 
     public String generateReceipt() {
 
-        if (cart.isEmpty()) return null;
-
-        StringBuilder sb = new StringBuilder();
-        double subtotal = 0;
-
-        sb.append("\n=========== RECEIPT #")
-                .append(billCounter)
-                .append(" ===========\n");
-
-        sb.append(String.format(
-                "%-20s %4s %10s%n",
-                "Item", "Qty", "Amount"
-        ));
-
-        for (SaleItem item : cart) {
-
-            sb.append(String.format(
-                    "%-20s %4d %10.2f%n",
-                    item.getMedicineName(),
-                    item.getQuantity(),
-                    item.getAmount()
-            ));
-
-            subtotal += item.getAmount();
-        }
-
-        double gst = subtotal * GST_RATE;
-        double total = subtotal + gst;
-
-        sb.append("----------------------------------------\n");
-
-        sb.append(String.format(
-                "%-25s %10.2f%n", "Subtotal", subtotal
-        ));
-
-        sb.append(String.format(
-                "%-25s %10.2f%n", "GST (12%)", gst
-        ));
-
-        sb.append(String.format(
-                "%-25s %10.2f%n", "TOTAL", total
-        ));
-
-        sb.append("========================================\n");
-
-        // Convert cart items into database sale items
-        List<SaleDAO.SaleLine> saleLines = new ArrayList<>();
-
-        for (SaleItem item : cart) {
-
-            if (item.getMedicineId() <= 0) {
-                System.out.println(
-                        "Cannot save bill: medicine ID is missing for "
-                                + item.getMedicineName()
-                );
-                return null;
-            }
-
-            saleLines.add(new SaleDAO.SaleLine(
-                    item.getMedicineId(),
-                    item.getQuantity(),
-                    item.getUnitPrice()
-            ));
-        }
-
-        // Save complete sale in MySQL
-        int saleId = saleDAO.createSale(
-                patientId,
-                subtotal,
-                gst,
-                total,
-                saleLines
-        );
-
-        if (saleId == -1) {
-            System.out.println(
-                    "Bill could not be saved to database. Cart retained."
-            );
+        if (cart.isEmpty()) {
             return null;
         }
 
-        sb.append("Database Sale ID: ").append(saleId).append("\n");
+        List<DispenseDAO.DispenseLine> lines = new ArrayList<>();
 
-        FileLogger.log(
-                "Bill #" + billCounter +
-                " saved to database. Sale ID: " + saleId +
-                ", total Rs. " + String.format("%.2f", total)
-        );
+        for (CartEntry entry : cart) {
+            lines.add(new DispenseDAO.DispenseLine(
+                    entry.item.getMedicineId(),
+                    entry.item.getQuantity(),
+                    entry.item.getUnitPrice(),
+                    entry.requiresPrescription,
+                    entry.patientId,
+                    entry.prescriptionId
+            ));
+        }
 
-        cart.clear();
-        patientId = null;
-        billCounter++;
+        try {
+            DispenseDAO.SaleResult result =
+                    dispenseDAO.completeSale(patientId, lines, GST_RATE);
 
-        return sb.toString();
+            StringBuilder receipt = new StringBuilder();
+
+            receipt.append("\n========== MEDSYNC BILL ==========\n");
+            receipt.append("Bill No: ").append(billCounter).append("\n");
+            receipt.append("Sale ID: ").append(result.saleId).append("\n");
+            receipt.append("----------------------------------\n");
+
+            for (CartEntry entry : cart) {
+                SaleItem item = entry.item;
+
+                receipt.append(item.getMedicineName())
+                        .append(" x ").append(item.getQuantity())
+                        .append(" = Rs. ")
+                        .append(String.format("%.2f", item.getAmount()))
+                        .append("\n");
+            }
+
+            receipt.append("----------------------------------\n");
+            receipt.append(String.format(
+                    "Subtotal: Rs. %.2f%n", result.subtotal));
+            receipt.append(String.format(
+                    "GST (12%%): Rs. %.2f%n", result.gst));
+            receipt.append(String.format(
+                    "Total: Rs. %.2f%n", result.total));
+
+            receipt.append("\nStock deducted (FEFO):\n");
+
+            for (String detail : result.batchDetails) {
+                receipt.append(detail).append("\n");
+            }
+
+            receipt.append("==================================\n");
+
+            FileLogger.log("Sale completed. Sale ID: " + result.saleId);
+
+            cart.clear();
+            patientId = null;
+            billCounter++;
+
+            return receipt.toString();
+
+        } catch (SQLException | IllegalArgumentException e) {
+            System.out.println("Checkout failed: " + e.getMessage());
+            return null;
+        }
     }
 }
